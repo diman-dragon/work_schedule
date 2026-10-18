@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="color-scheme" content="dark light">
+  <meta name="author" content="DataLaw DesignLab">
+  <title>График смен</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== шапка: общая для всех вкладок ===== -->
+    <header class="hero" id="hero">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-in">
+        <div class="brand"><span class="brand-logo" id="brandLogo" aria-hidden="true"></span><span>График смен</span></div>
+        <div class="hero-row">
+          <h1 class="hero-title" id="heroTitle">Расписание</h1>
+          <button class="chip chip-today" id="todayBtn" hidden>Сегодня</button>
+        </div>
+        <p class="hero-sub" id="heroSub">Смены и заработок по дням</p>
+      </div>
+    </header>
+
+    <!-- ===== вкладки, листаются свайпом ===== -->
+    <div class="pager" id="pager">
+
+      <!-- 1. Расписание -->
+      <section class="page" id="pageSchedule" aria-label="Расписание">
+        <div class="monthnav">
+          <button class="icon-btn" id="prevBtn" aria-label="Предыдущий месяц"></button>
+          <button class="month-title" id="monthTitle" aria-label="Выбрать месяц">
+            <span id="monthName">—</span> <span id="monthYear" class="year"></span>
+          </button>
+          <button class="icon-btn" id="nextBtn" aria-label="Следующий месяц"></button>
+        </div>
+
+        <section class="summary" aria-live="polite">
+          <div class="tile">
+            <div class="lbl">Отработано</div>
+            <div class="val" id="sumHours">—</div>
+          </div>
+          <div class="tile accent">
+            <div class="lbl">Заработок</div>
+            <div class="val"><span id="sumMoney">—</span><span class="unit"> дин.</span></div>
+          </div>
+          <div class="tile narrow">
+            <div class="lbl">Смен</div>
+            <div class="val" id="sumShifts">—</div>
+          </div>
+        </section>
+
+        <div class="subline">
+          <button class="chip" id="rateChip" aria-label="Ставки и довоз — открыть настройки"></button>
+        </div>
+        <div class="pending-note" id="pendingNote" hidden></div>
+
+        <div class="weekdays" aria-hidden="true">
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span class="we">Сб</span><span class="we">Вс</span>
+        </div>
+        <section class="grid" id="grid" aria-label="Календарь смен"></section>
+
+        <div class="legend">
+          <span><i class="lg worked"></i>смена</span>
+          <span><i class="lg pending"></i>идёт</span>
+          <span><i class="lg notstarted"></i>впереди</span>
+          <span><i class="lg offmark"></i>выходной</span>
+          <span><i class="lg wknd"></i>Сб–Вс</span>
+        </div>
+      </section>
+
+      <!-- 2. Графики -->
+      <section class="page" id="pageCharts" aria-label="Графики">
+        <div id="chartsRoot"></div>
+      </section>
+
+      <!-- 3. Настройки -->
+      <section class="page" id="pageSettings" aria-label="Настройки">
+        <div id="settingsRoot"></div>
+      </section>
+    </div>
+
+    <!-- ===== нижняя панель вкладок ===== -->
+    <nav class="tabbar" id="tabbar" aria-label="Разделы">
+      <i class="tab-ind" aria-hidden="true"></i>
+      <button class="tab on" data-tab="0" aria-label="Расписание"><span class="ti" data-ic="calendar"></span><span class="tl">Расписание</span></button>
+      <button class="tab" data-tab="1" aria-label="Графики"><span class="ti" data-ic="chart"></span><span class="tl">Графики</span></button>
+      <button class="tab" data-tab="2" aria-label="Настройки"><span class="ti" data-ic="gear"></span><span class="tl">Настройки</span></button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/vendor/capacitor.js"></script>
+  <script src="js/version.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/logo.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/native.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/dataio.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/tabs.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
