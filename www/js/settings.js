@@ -8,7 +8,7 @@ const Settings = (() => {
   const row = (id, icon, title, sub, cls) =>
     `<button class="item ${cls || ''}" id="${id}"><span class="ic">${icon}</span><span class="tx"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span></button>`;
 
-  const root = () => $('settingsRoot');
+  const root = () => $('pageSettings');
 
   /* ---------------- разметка ---------------- */
 
@@ -30,10 +30,8 @@ const Settings = (() => {
     const frozen = Model.frozenCount();
     const accents = Theme.ACCENTS.map((a) =>
       `<button class="swatch${Theme.accent === a.id ? ' on' : ''}" data-accent="${a.id}" style="--sw:${a.dark.a}" aria-label="${a.name}" title="${a.name}"><i></i></button>`).join('');
-
-    return `
-    <div class="set-sec"><span class="set-ic">${Icons.palette}</span><h2>Визуал</h2></div>
-    <div class="gcard fx">
+    return {
+      visual: `<div class="gcard fx">
       <div class="g-block">
         <div class="g-lbl">Тема</div>
         <div class="seg" id="sTheme"><button data-t="auto">Авто</button><button data-t="dark">AMOLED</button><button data-t="light">Светлая</button></div>
@@ -47,10 +45,8 @@ const Settings = (() => {
         <div><div class="g-lbl nm">Анимации и эффекты</div><div class="hint tight">Плавные переходы, свечение, графики с анимацией</div></div>
         <button class="switch" id="sAnim" role="switch" aria-checked="${Theme.anim}" aria-label="Анимации"></button>
       </div>
-    </div>
-
-    <div class="set-sec"><span class="set-ic">${Icons.calc}</span><h2>Данные</h2></div>
-    <div class="gcard fx">
+    </div>`,
+      data: `<div class="gcard fx">
       <div class="g-block">
         <div class="g-head"><div class="g-lbl nm">Ставка за час</div></div>
         <div class="rates" id="sRates">${ratesHtml()}</div>
@@ -70,22 +66,23 @@ const Settings = (() => {
       ${row('sBackups', Icons.shield, 'Резервные копии', 'вернуть данные на прошлое состояние')}
       ${row('sRecalc', Icons.refresh, 'Пересчитать по ставкам', frozen ? `смен из файлов с прежними суммами: ${frozen}` : 'все смены уже считаются по текущим ставкам')}
       ${row('sClear', Icons.trash, 'Удалить все данные', '', 'danger')}
-    </div>
-
-    <div class="set-sec"><span class="set-ic">${Icons.info}</span><h2>О приложении</h2></div>
-    <div class="about">
+    </div>`,
+      about: `<div class="about">
       <div class="about-glow" aria-hidden="true"></div>
+      <div class="spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="about-in">
         <div class="about-logo">${Icons.logo('ab')}</div>
         <div class="about-name">График смен</div>
         <div class="about-ver">версия ${escapeHtml(window.WS_VERSION || '—')}</div>
         <div class="about-sep"></div>
-        <div class="about-dev">Разработчик <b>${DEV}</b></div>
-        <div class="about-sub">${Icons.heart}<span>Создано в свободное время</span></div>
+        <div class="about-brand"><span class="dl-mark">${Icons.dl}</span><div><small>Разработчик</small><b>${DEV}</b></div></div>
+        <p class="about-txt">${DEV} — базовая компания. Это небольшой проект, которым мы занимаемся в свободное от основной деятельности время.</p>
+        <div class="about-sub">${Icons.heart}<span>Сделано с любовью к порядку</span></div>
         <div class="about-copy">© ${YEAR} ${DEV}. Все права защищены.</div>
         <div class="about-stat"><span><b>${Model.countShifts()}</b> смен в памяти</span><span><b>${S.rates.length}</b> ${pluralRu(S.rates.length, ['ставка', 'ставки', 'ставок'])}</span></div>
       </div>
-    </div>`;
+    </div>`
+    };
   }
 
   /* ---------------- шторка ставки ---------------- */
@@ -177,6 +174,7 @@ const Settings = (() => {
       try { if (Model.setGarage(g)) UI.toast('Довоз обновлён'); }
       catch (err) { UI.toast('⚠️ ' + err.message); e.target.value = Model.state.garageMin; }
     });
+    initSub();
     render();
   }
 
@@ -189,15 +187,41 @@ const Settings = (() => {
   }
 
   function render() {
-    const el = root();
-    const page = el.closest('.page');
-    const top = page ? page.scrollTop : 0;
-    const typing = document.activeElement && el.contains(document.activeElement) && document.activeElement.id === 'sGarage';
+    const typing = document.activeElement && document.activeElement.id === 'sGarage';
     if (typing) return;                                  // не ломаем ввод
-    el.innerHTML = build();
-    if (page) page.scrollTop = top;
+    const h = build();
+    [['setVisual', h.visual], ['setData', h.data], ['setAbout', h.about]].forEach(([id, html]) => {
+      const el = $(id), top = el.scrollTop;
+      el.innerHTML = html;
+      el.scrollTop = top;
+    });
     mark();
   }
 
-  return { init, render };
+  /* ---------------- подэкраны: Визуал · Данные · О нас ---------------- */
+  let sub = 0;
+  function goSub(i, instant) {
+    const sp = $('spager');
+    sp.scrollTo({ left: i * sp.clientWidth, behavior: instant || animOff() ? 'auto' : 'smooth' });
+  }
+  function initSub() {
+    const sp = $('spager'), bar = $('subtabs');
+    bar.querySelectorAll('.st-ic').forEach((el) => { el.innerHTML = Icons[el.dataset.ic]; });
+    let tick = false;
+    sp.addEventListener('scroll', () => {
+      if (tick) return; tick = true;
+      requestAnimationFrame(() => {
+        tick = false;
+        const p = sp.scrollLeft / (sp.clientWidth || 1);
+        bar.style.setProperty('--sp', Math.max(0, Math.min(2, p)).toFixed(4));
+        const i = Math.round(p);
+        if (i !== sub) { sub = i; bar.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); }
+      });
+    }, { passive: true });
+    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (b) goSub(Number(b.dataset.sub)); });
+    window.addEventListener('resize', () => { sp.scrollLeft = sub * sp.clientWidth; });
+  }
+  const activeScrollTop = () => { const sp = $('spager'); const el = sp.children[Math.round(sp.scrollLeft / (sp.clientWidth || 1))]; return el ? el.scrollTop : 0; };
+
+  return { init, render, activeScrollTop };
 })();

@@ -9,12 +9,12 @@ const Calendar = (() => {
   const changeListeners = [];
   const onViewChange = (fn) => changeListeners.push(fn);
 
-  function cellHtml(y, m, d, now, tIso, idx) {
+  function cellHtml(y, m, d, now, tIso, idx, monthHasData) {
     const iso = isoOf(y, m, d);
     const wd = weekdayIdx(new Date(y, m - 1, d));
     const rec = Model.getDay(iso);
     const inf = Model.info(iso, now);
-    let cls = 'day' + (wd >= 5 ? ' we' : '') + (iso === tIso ? ' today' : '');
+    let cls = 'day' + (iso === tIso ? ' today' : '');
     let mid = '<span></span>', bot = '<span></span>';
     let label = `${d} ${MONTHS_GEN[m - 1]}, ${WEEKDAYS_FULL[wd].toLowerCase()}`;
 
@@ -35,6 +35,8 @@ const Calendar = (() => {
       cls += ' offmark'; bot = '<span class="tag">вых.</span>'; label += ', выходной';
     } else if (iso > tIso) {
       cls += ' future-empty'; label += ', нет данных';
+    } else if (iso < tIso && monthHasData) {
+      cls += ' past-empty rest'; label += ', выходной (смены не было)';      // фактический выходной: в этом месяце смены есть, а в этот день не было
     } else {
       cls += ' past-empty'; label += iso === tIso ? ', сегодня, нет данных' : ', нет смены';
     }
@@ -50,7 +52,9 @@ const Calendar = (() => {
 
     let html = '';
     for (let i = 0; i < offset; i++) html += '<div class="day empty"></div>';
-    for (let d = 1; d <= days; d++) html += cellHtml(y, m, d, now, tIso, offset + d - 1);
+    const prefix = y + '-' + pad2(m) + '-';
+    const monthHasData = Object.keys(Model.state.days).some((k) => k.startsWith(prefix) && Model.state.days[k].start);
+    for (let d = 1; d <= days; d++) html += cellHtml(y, m, d, now, tIso, offset + d - 1, monthHasData);
     const grid = $('grid');
     grid.innerHTML = html;
     if (direction !== undefined) {                 // анимируем только при переходе, не при каждом сохранении

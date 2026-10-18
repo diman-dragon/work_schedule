@@ -58,7 +58,7 @@
         <div class="pending-note" id="pendingNote" hidden></div>
 
         <div class="weekdays" aria-hidden="true">
-          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span class="we">Сб</span><span class="we">Вс</span>
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
         </div>
         <section class="grid" id="grid" aria-label="Календарь смен"></section>
 
@@ -67,7 +67,6 @@
           <span><i class="lg pending"></i>идёт</span>
           <span><i class="lg notstarted"></i>впереди</span>
           <span><i class="lg offmark"></i>выходной</span>
-          <span><i class="lg wknd"></i>Сб–Вс</span>
         </div>
       </section>
 
@@ -77,8 +76,18 @@
       </section>
 
       <!-- 3. Настройки -->
-      <section class="page" id="pageSettings" aria-label="Настройки">
-        <div id="settingsRoot"></div>
+      <section class="page page-set" id="pageSettings" aria-label="Настройки">
+        <div class="subtabs" id="subtabs">
+          <i class="sub-ind" aria-hidden="true"></i>
+          <button class="on" data-sub="0"><span class="st-ic" data-ic="palette"></span><span>Визуал</span></button>
+          <button data-sub="1"><span class="st-ic" data-ic="calc"></span><span>Данные</span></button>
+          <button data-sub="2"><span class="st-ic" data-ic="info"></span><span>О нас</span></button>
+        </div>
+        <div class="spager" id="spager">
+          <div class="sub" id="setVisual"></div>
+          <div class="sub" id="setData"></div>
+          <div class="sub sub-about" id="setAbout"></div>
+        </div>
       </section>
     </div>
 

@@ -53,7 +53,8 @@ const Tabs = (() => {
 
   function onPageScroll() {
     const page = pager.children[index];
-    hero.classList.toggle('compact', !!page && page.scrollTop > 14);
+    const top = index === 2 ? Settings.activeScrollTop() : (page ? page.scrollTop : 0);
+    hero.classList.toggle('compact', top > 14);
   }
 
   function init() {
@@ -68,6 +69,7 @@ const Tabs = (() => {
       requestAnimationFrame(() => { ticking = false; onPagerScroll(); });
     }, { passive: true });
     [...pager.children].forEach((p) => p.addEventListener('scroll', onPageScroll, { passive: true }));
+    $('spager').addEventListener('scroll', onPageScroll, { passive: true, capture: true });   // подэкраны настроек
 
     bar.addEventListener('click', (e) => {
       const t = e.target.closest('.tab');

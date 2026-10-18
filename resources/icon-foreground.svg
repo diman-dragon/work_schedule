@@ -1,55 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
   <defs>
     <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFC857"/>
-      <stop offset="1" stop-color="#FF8A3D"/>
-    </linearGradient>
-    <linearGradient id="work" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22D3BE"/>
+      <stop offset="0" stop-color="#2BE0CA"/>
       <stop offset="1" stop-color="#0E9F90"/>
     </linearGradient>
-    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22358A"/>
-      <stop offset="1" stop-color="#0F1B4A"/>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B3C42"/>
+      <stop offset="1" stop-color="#050506"/>
     </linearGradient>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#06122e" flood-opacity="0.40"/>
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#000000" flood-opacity="0.45"/>
     </filter>
   </defs>
 
   <!-- calendar card -->
   <g filter="url(#sh)">
-    <rect x="28" y="27" width="48" height="47" rx="9" fill="#FFFFFF"/>
+    <rect x="26" y="25" width="56" height="58" rx="10" fill="#FFFFFF"/>
   </g>
-  <path d="M28 36a9 9 0 0 1 9-9h30a9 9 0 0 1 9 9v5H28z" fill="url(#band)"/>
-  <rect x="39" y="23.5" width="3.8" height="9" rx="1.9" fill="#FFFFFF"/>
-  <rect x="65.2" y="23.5" width="3.8" height="9" rx="1.9" fill="#FFFFFF"/>
+  <path d="M26 35a10 10 0 0 1 10-10h36a10 10 0 0 1 10 10v4H26z" fill="url(#band)"/>
+  <rect x="38" y="21.5" width="4" height="9.5" rx="2" fill="#FFFFFF"/>
+  <rect x="66" y="21.5" width="4" height="9.5" rx="2" fill="#FFFFFF"/>
 
-  <!-- day grid 4 x 3 -->
+  <!-- DataLaw DesignLab mark -->
+  <g transform="translate(38.9 41.6) scale(0.040) translate(-360 -135)">
+    <path fill="url(#ink)" d="M380 148C450 138 560 150 640 160C740 165 820 200 878 238C820 215 740 185 640 172C700 200 745 300 748 440C750 600 700 740 625 830C700 850 800 850 880 838C800 880 700 905 620 910C540 925 450 935 362 930C470 915 560 840 585 700C595 560 592 380 585 270C575 200 500 150 380 148Z"/>
+    <path fill="url(#ink)" d="M842 155C1000 190 1115 330 1112 520C1108 700 990 860 828 925C960 840 1060 690 1062 520C1062 360 980 230 842 155Z"/>
+  </g>
+
+  <!-- day dots -->
   <g>
-    <rect x="33"   y="45.5" width="7.6" height="6.6" rx="2" fill="url(#work)"/>
-    <rect x="43.6" y="45.5" width="7.6" height="6.6" rx="2" fill="url(#work)"/>
-    <rect x="54.2" y="45.5" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
-    <rect x="64.8" y="45.5" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
-
-    <rect x="33"   y="54.7" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
-    <rect x="43.6" y="54.7" width="7.6" height="6.6" rx="2" fill="url(#work)"/>
-    <rect x="54.2" y="54.7" width="7.6" height="6.6" rx="2" fill="url(#work)"/>
-    <rect x="64.8" y="54.7" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
-
-    <rect x="33"   y="63.9" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
-    <rect x="43.6" y="63.9" width="7.6" height="6.6" rx="2" fill="#D5E1EC"/>
+    <circle cx="36.5" cy="77.4" r="1.7" fill="#22D3BE"/>
+    <circle cx="42.8" cy="77.4" r="1.7" fill="#22D3BE"/>
+    <circle cx="49.1" cy="77.4" r="1.7" fill="#D5DCE4"/>
+    <circle cx="55.4" cy="77.4" r="1.7" fill="#22D3BE"/>
+    <circle cx="61.7" cy="77.4" r="1.7" fill="#22D3BE"/>
+    <circle cx="68" cy="77.4" r="1.7" fill="#D5DCE4"/>
+    <circle cx="74.3" cy="77.4" r="1.7" fill="#D5DCE4"/>
   </g>
-
-  <!-- bus badge -->
-  <g filter="url(#sh)">
-    <circle cx="70" cy="70" r="14.2" fill="#FFFFFF"/>
-  </g>
-  <circle cx="70" cy="70" r="11.8" fill="url(#face)"/>
-  <rect x="63.4" y="62.6" width="13.2" height="13.4" rx="3.2" fill="#FFFFFF"/>
-  <rect x="65.2" y="64.5" width="9.6" height="4.6" rx="1.2" fill="#22358A"/>
-  <circle cx="66.9" cy="72.6" r="1.15" fill="#FF8A3D"/>
-  <circle cx="73.1" cy="72.6" r="1.15" fill="#FF8A3D"/>
-  <rect x="64.6" y="75.4" width="2.6" height="2.2" rx="0.8" fill="#FFFFFF"/>
-  <rect x="72.8" y="75.4" width="2.6" height="2.2" rx="0.8" fill="#FFFFFF"/>
 </svg>

@@ -52,24 +52,17 @@ def alpha_of(svg_body, px):
 
 
 def monochrome(px):
-    """Однотонный силуэт для тематических иконок Android 13+ (слои add/cut без <mask>)."""
-    card = ('<rect x="28" y="27" width="48" height="47" rx="9" fill="#000"/>'
-            '<rect x="39" y="23.5" width="3.8" height="9" rx="1.9" fill="#000"/>'
-            '<rect x="65.2" y="23.5" width="3.8" height="9" rx="1.9" fill="#000"/>')
-    cuts = ('<rect x="28" y="40.4" width="48" height="1.6" fill="#000"/>'
-            '<rect x="33" y="45.5" width="7.6" height="6.6" rx="2" fill="#000"/>'
-            '<rect x="43.6" y="45.5" width="7.6" height="6.6" rx="2" fill="#000"/>'
-            '<rect x="43.6" y="54.7" width="7.6" height="6.6" rx="2" fill="#000"/>'
-            '<rect x="54.2" y="54.7" width="7.6" height="6.6" rx="2" fill="#000"/>'
-            '<circle cx="70" cy="70" r="15" fill="#000"/>')
-    badge = '<circle cx="70" cy="70" r="12.6" fill="#000"/>'
-    bus_cut = ('<rect x="63.6" y="62.8" width="12.8" height="13" rx="3" fill="#000"/>')
-    win = '<rect x="65.4" y="64.6" width="9.2" height="4.2" rx="1.1" fill="#000"/>'
+    """Однотонный силуэт для тематических иконок Android 13+: карточка календаря с «вырезанным» знаком."""
+    card = ('<rect x="26" y="25" width="56" height="58" rx="10" fill="#000"/>'
+            '<rect x="38" y="21.5" width="4" height="9.5" rx="2" fill="#000"/>'
+            '<rect x="66" y="21.5" width="4" height="9.5" rx="2" fill="#000"/>')
+    band_cut = '<rect x="26" y="38.6" width="56" height="1.6" fill="#000"/>'
+    mark = ('<g transform="translate(38.9 41.6) scale(0.040) translate(-360 -135)">'
+            '<path fill="#000" d="M380 148C450 138 560 150 640 160C740 165 820 200 878 238C820 215 740 185 640 172C700 200 745 300 748 440C750 600 700 740 625 830C700 850 800 850 880 838C800 880 700 905 620 910C540 925 450 935 362 930C470 915 560 840 585 700C595 560 592 380 585 270C575 200 500 150 380 148Z"/>'
+            '<path fill="#000" d="M842 155C1000 190 1115 330 1112 520C1108 700 990 860 828 925C960 840 1060 690 1062 520C1062 360 980 230 842 155Z"/></g>')
     a = alpha_of(card, px)
-    a = ImageChops.multiply(a, ImageChops.invert(alpha_of(cuts, px)))
-    a = ImageChops.lighter(a, alpha_of(badge, px))
-    a = ImageChops.multiply(a, ImageChops.invert(alpha_of(bus_cut, px)))
-    a = ImageChops.lighter(a, alpha_of(win, px))
+    a = ImageChops.multiply(a, ImageChops.invert(alpha_of(band_cut, px)))
+    a = ImageChops.multiply(a, ImageChops.invert(alpha_of(mark, px)))
     img = Image.new('RGBA', (px, px), (255, 255, 255, 0))
     img.putalpha(a)
     return img

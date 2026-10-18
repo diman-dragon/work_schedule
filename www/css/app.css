@@ -239,7 +239,6 @@ html, body { height: 100%; overflow: hidden; }
 .weekdays, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .weekdays { margin: 4px 0 6px; }
 .weekdays span { text-align: center; font-size: 12px; color: var(--muted); font-weight: 650; }
-.weekdays .we { color: color-mix(in srgb, var(--weekend) 85%, var(--muted)); }
 
 .grid.pop .day { animation: cellIn .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 13ms); }
 .grid.slide-next .day { animation: cellNext .38s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 9ms); }
@@ -263,11 +262,6 @@ html, body { height: 100%; overflow: hidden; }
 .day .v { font-size: 11px; font-weight: 750; line-height: 1; white-space: nowrap; }
 .day .tag { font-size: 10px; font-weight: 650; line-height: 1; letter-spacing: .2px; }
 
-/* выходные дни (Сб, Вс) — мягкая заливка */
-.day.we { background-color: color-mix(in srgb, var(--weekend) 9%, var(--surface)); }
-.day.we .n { color: var(--weekend); }
-.day.we.past-empty, .day.we.future-empty { background-color: color-mix(in srgb, var(--weekend) 6%, transparent); }
-.day.we.offmark { background-color: color-mix(in srgb, var(--weekend) 9%, var(--surface-2)); }
 
 .day.worked { background-image: linear-gradient(160deg, var(--accent-soft), transparent 90%); border-color: var(--accent-line); }
 .day.worked .v { color: var(--accent); }
@@ -275,14 +269,18 @@ html, body { height: 100%; overflow: hidden; }
 .day.pending .tag { color: var(--amber); }
 .day.notstarted { background-image: linear-gradient(var(--blue-soft), var(--blue-soft)); border: 1px dashed color-mix(in srgb, var(--blue) 60%, transparent); }
 .day.notstarted .tag { color: var(--blue); }
-.day.offmark { background-color: var(--surface-2); }
-.day.offmark .tag { color: var(--muted); }
+.day.offmark, .day.rest {            /* фактические выходные: отмеченные и дни без смены в месяце со сменами */
+  background-color: color-mix(in srgb, var(--weekend) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--weekend) 42%, var(--line));
+}
+.day.offmark .tag { color: var(--weekend); }
+.day.rest .n { color: color-mix(in srgb, var(--weekend) 70%, var(--text)); }
 .day.past-empty { background-color: transparent; border-color: color-mix(in srgb, var(--line) 55%, transparent); }
 .day.past-empty .n { color: var(--faint); font-weight: 650; }
+.day.past-empty.rest { background-color: color-mix(in srgb, var(--weekend) 20%, var(--surface)); border-color: color-mix(in srgb, var(--weekend) 42%, var(--line)); }
+.day.past-empty.rest .n { color: color-mix(in srgb, var(--weekend) 70%, var(--text)); }
 .day.future-empty { background-color: transparent; }
 .day.future-empty .n { color: var(--muted); font-weight: 650; }
-.day.we.past-empty .n { color: color-mix(in srgb, var(--weekend) 55%, var(--faint)); }
-.day.we.future-empty .n { color: color-mix(in srgb, var(--weekend) 85%, var(--muted)); }
 .day.today { box-shadow: 0 0 0 2px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); animation: todayPulse 2.8s ease-in-out infinite; }
 .day.today .n { color: var(--accent); }
 @keyframes todayPulse {
@@ -296,8 +294,7 @@ html, body { height: 100%; overflow: hidden; }
 .lg.worked { background: var(--accent-soft); border-color: var(--accent-line); }
 .lg.pending { background: var(--amber-soft); border-color: var(--amber); }
 .lg.notstarted { background: var(--blue-soft); border: 1px dashed var(--blue); }
-.lg.offmark { background: var(--surface-2); }
-.lg.wknd { background: color-mix(in srgb, var(--weekend) 14%, var(--surface)); border-color: color-mix(in srgb, var(--weekend) 35%, var(--line)); }
+.lg.offmark { background: color-mix(in srgb, var(--weekend) 24%, var(--surface)); border-color: color-mix(in srgb, var(--weekend) 50%, var(--line)); }
 
 /* ---------- графики ---------- */
 .charts { display: flex; flex-direction: column; }
@@ -638,3 +635,41 @@ html, body { height: 100%; overflow: hidden; }
 }
 :root[data-anim='off'] * { animation: none !important; transition: none !important; }
 
+
+/* ---------- настройки: подэкраны со свайпом ---------- */
+.page.page-set { overflow: hidden; display: flex; flex-direction: column; padding: 10px 0 0; }
+.subtabs {
+  position: relative; flex: none; display: flex; margin: 0 calc(12px + var(--safe-right)) 6px calc(12px + var(--safe-left)); padding: 4px; border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.sub-ind {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 14px;
+  background: linear-gradient(150deg, var(--accent-soft), color-mix(in srgb, var(--accent2) 14%, transparent)); border: 1px solid var(--accent-line);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translateX(calc(var(--sp, 0) * 100%)); will-change: transform;
+}
+.subtabs button { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; background: transparent; border: 0; border-radius: 14px; font-size: 14px; font-weight: 650; color: var(--muted); transition: color .2s; }
+.subtabs button.on { color: var(--accent); }
+.st-ic { display: grid; place-items: center; } .st-ic svg { width: 18px; height: 18px; }
+.spager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.spager::-webkit-scrollbar { display: none; }
+.sub {
+  flex: 0 0 100%; width: 100%; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  padding: 10px calc(12px + var(--safe-right)) calc(112px + var(--safe-bottom)) calc(12px + var(--safe-left));
+}
+.sub::-webkit-scrollbar { display: none; }
+.sub-about { display: flex; flex-direction: column; }
+.sub-about .about { flex: 1; margin-bottom: 0; display: flex; }
+.sub-about .about-in { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.about-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+.dl-mark { width: 40px; height: 42px; color: var(--text); flex: none; filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.about-brand small { display: block; font-size: 12.5px; color: var(--muted); }
+.about-brand b { display: block; font-size: 19px; font-weight: 780; letter-spacing: .2px; }
+.about-txt { position: relative; margin: 14px 6px 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.spark { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.spark i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); opacity: 0; animation: rise 7s linear infinite; }
+.spark i:nth-child(1) { left: 12%; animation-delay: 0s; } .spark i:nth-child(2) { left: 28%; animation-delay: 1.8s; background: var(--accent2); }
+.spark i:nth-child(3) { left: 46%; animation-delay: 3.2s; } .spark i:nth-child(4) { left: 63%; animation-delay: .9s; background: var(--amber); }
+.spark i:nth-child(5) { left: 79%; animation-delay: 4.4s; background: var(--accent2); } .spark i:nth-child(6) { left: 91%; animation-delay: 2.6s; }
+@keyframes rise { 0% { bottom: -6px; opacity: 0; transform: scale(.6); } 15% { opacity: .9; } 100% { bottom: 100%; opacity: 0; transform: scale(1.3); } }
