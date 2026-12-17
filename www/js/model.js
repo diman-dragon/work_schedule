@@ -340,12 +340,16 @@ const Model = (() => {
     return out;
   }
 
-  function hasPending(now = Date.now()) {
+  /** Меняется только тогда, когда какая-то смена началась или закончилась. */
+  function statusKey(now = Date.now()) {
+    let waiting = 0, running = 0;
     for (const iso of Object.keys(S.days)) {
       const d = S.days[iso];
-      if (d.start && d.end && calcShift(iso, d.start, d.end, now).pending) return true;
+      if (!d.start || !d.end) continue;
+      const c = calcShift(iso, d.start, d.end, now);
+      if (c.notStarted) waiting++; else if (c.pending) running++;
     }
-    return false;
+    return waiting + ':' + running;
   }
 
   /* ---------------- действия ---------------- */
@@ -359,6 +363,12 @@ const Model = (() => {
       const bus = cleanStr(data.bus), route = cleanStr(data.route);
       if (bus) r.bus = bus;
       if (route) r.route = route;
+      const old = S.days[iso];
+      if (old && !old.edited && old.start === r.start && old.end === r.end) {   // время не менялось — суммы из файла сохраняем
+        r.edited = false;
+        if (old.minutes !== undefined) r.minutes = old.minutes;
+        if (old.sum !== undefined) r.sum = old.sum;
+      }
       S.days[iso] = r;
       unhide('t', r.start + '|' + r.end); unhide('b', r.bus); unhide('r', r.route);
     } else {
@@ -776,12 +786,11 @@ const Model = (() => {
     getDay, setDay, setGarage, saveRate, deleteRate, recalcFrozen, frozenCount, clearAll, replaceAll, mergeIn,
     planPattern, applyPattern, getBus, setBus, deleteBus, allBuses, knownTags,
     rateEntryFor, rateFor, currentRate, ratesInMonth, periodText,
-    info, calcShift, monthStats, hasPending, completed,
+    info, calcShift, monthStats, statusKey, completed,
     recentTimes, recentBuses, recentRoutes, hideSuggestion,
     createBackup, listBackups, restoreBackup,
     fromLegacy, fromCsv, toLegacy, toCsv,
     countShifts: () => Object.values(S.days).filter((d) => d.start).length,
-    hasData: () => Object.values(S.days).some((d) => d.start),
-    GARAGE_DEFAULT: 20
+    hasData: () => Object.values(S.days).some((d) => d.start)
   };
 })();

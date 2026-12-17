@@ -17,7 +17,8 @@ const Bulk = (() => {
   /** Период по умолчанию: от даты до конца её недели (если это воскресенье — ещё неделя). */
   function weekFrom(iso) {
     const end = sundayOf(iso);
-    return { from: iso, to: end === iso ? shiftIso(iso, 6) : end };
+    // с субботы или воскресенья берём и следующую неделю, чтобы в периоде были будни
+    return { from: iso, to: weekdayIdx(parseIso(iso)) >= 5 ? shiftIso(end, 7) : end };
   }
 
   function defaults(opts) {
@@ -36,9 +37,12 @@ const Bulk = (() => {
     const last = (opts.last !== false);
 
     const state = {
-      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      weekdays: [0, 1, 2, 3, 4],
       overwrite: false
     };
+    // серию начали с субботы или воскресенья — этот день недели включаем
+    const fromWd = opts.from ? weekdayIdx(parseIso(opts.from)) : 0;
+    if (fromWd >= 5) state.weekdays.push(fromWd);
     const startInit = (recentT[0] && recentT[0].start) || '15:00';
     const endInit = (recentT[0] && recentT[0].end) || '23:00';
     const busInit = last ? (Model.recentBuses(1)[0] || '') : '';
@@ -58,7 +62,7 @@ const Bulk = (() => {
       </div>
 
       <div class="chips-label">Дни недели</div>
-      <div class="dows" id="bkDows">${DOW.map((n, i) => `<button type="button" class="dow on" data-wd="${i}">${n}</button>`).join('')}</div>
+      <div class="dows" id="bkDows">${DOW.map((n, i) => `<button type="button" class="dow" data-wd="${i}">${n}</button>`).join('')}</div>
       <div class="chips" style="margin-top:8px">
         <button type="button" class="chip" data-w="all">Все дни</button>
         <button type="button" class="chip" data-w="work">Пн–Пт</button>

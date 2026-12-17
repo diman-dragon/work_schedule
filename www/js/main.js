@@ -67,13 +67,11 @@ const Theme = (() => {
   Native.onResume(refresh);
 
   // раз в минуту: смена закончилась или наступил новый день → перерисовать
-  let hadPending = Model.hasPending();
-  let lastDay = isoFromDate(new Date());
+  const timeKey = () => isoFromDate(new Date()) + '|' + Model.statusKey();
+  let lastKey = timeKey();
   setInterval(() => {
-    const p = Model.hasPending();
-    const day = isoFromDate(new Date());
-    if (p || hadPending || day !== lastDay) { lastDay = day; refresh(); }
-    hadPending = p;
+    const key = timeKey();
+    if (key !== lastKey) { lastKey = key; refresh(); }
   }, 60000);
 
   const note = Model.loadNote;

@@ -203,7 +203,6 @@ html, body { height: 100%; overflow: hidden; }
 .month-title .year { color: var(--muted); font-weight: 500; }
 .month-title:active { background: var(--surface-2); }
 
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .summary { display: grid; grid-template-columns: 1fr 1.25fr .7fr; gap: 8px; }
 .tile {
@@ -211,7 +210,7 @@ html, body { height: 100%; overflow: hidden; }
   padding: 11px 8px 12px; min-width: 0; text-align: center;
 }
 .tile .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-.tile .val { margin-top: 4px; font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .val { margin-top: 4px; font-size: clamp(14px, 4.3vw, 19px); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .unit { font-size: 12px; font-weight: 500; color: var(--muted); }
 .tile.accent {
   background: linear-gradient(150deg, var(--accent-soft), transparent 80%), var(--surface); border-color: var(--accent-line);
@@ -281,6 +280,9 @@ html, body { height: 100%; overflow: hidden; }
 .day.past-empty.rest .n { color: color-mix(in srgb, var(--weekend) 70%, var(--text)); }
 .day.future-empty { background-color: transparent; }
 .day.future-empty .n { color: var(--muted); font-weight: 650; }
+.day.future-empty.rest { background-color: color-mix(in srgb, var(--weekend) 20%, var(--surface)); }
+.day.future-empty.rest .n { color: color-mix(in srgb, var(--weekend) 70%, var(--text)); }
+.weekdays span:nth-child(n+6) { color: var(--weekend); }
 .day.today { box-shadow: 0 0 0 2px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); animation: todayPulse 2.8s ease-in-out infinite; }
 .day.today .n { color: var(--accent); }
 @keyframes todayPulse {
@@ -405,11 +407,11 @@ html, body { height: 100%; overflow: hidden; }
 @keyframes ringIn { from { opacity: 0; transform: rotate(-130deg) scale(.7); } to { opacity: 1; transform: none; } }
 
 /* ---------- настройки ---------- */
-.set-sec { display: flex; align-items: center; gap: 10px; margin: 26px 4px 12px; }
-.set-sec:first-child { margin-top: 4px; }
-.set-sec h2 { margin: 0; font-size: 13px; font-weight: 750; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
-.set-ic { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); }
-.set-ic svg { width: 18px; height: 18px; }
+
+
+
+
+
 
 .gcard { position: relative; margin-bottom: 12px; border-radius: 24px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
 .gcard.fx {
@@ -488,8 +490,8 @@ html, body { height: 100%; overflow: hidden; }
 }
 .about-ver { position: relative; display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); font-variant-numeric: tabular-nums; }
 .about-sep { height: 1px; margin: 18px 12%; background: linear-gradient(90deg, transparent, var(--line), transparent); }
-.about-dev { position: relative; font-size: 14.5px; color: var(--muted); }
-.about-dev b { display: block; margin-top: 3px; font-size: 18px; color: var(--text); font-weight: 750; letter-spacing: .2px; }
+
+
 .about-sub { position: relative; display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13.5px; color: var(--muted); }
 .about-sub svg { width: 16px; height: 16px; color: var(--danger); animation: beat 1.8s ease-in-out infinite; fill: color-mix(in srgb, var(--danger) 35%, transparent); }
 @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.22); } 28% { transform: scale(1); } 42% { transform: scale(1.14); } }
@@ -601,7 +603,7 @@ html, body { height: 100%; overflow: hidden; }
 .seg button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; font-weight: 600; font-size: 14px; color: var(--muted); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); }
 
-.ver { text-align: center; color: var(--faint); font-size: 12px; margin: 14px 0 2px; }
+
 
 /* ---------- выбор месяца ---------- */
 .yearbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }

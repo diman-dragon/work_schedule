@@ -69,7 +69,6 @@ function nowStamp() {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}_${pad2(d.getHours())}-${pad2(d.getMinutes())}`;
 }
 
-function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
 
 /** Анимации выключены (настройка или системный режим «меньше движения»). */
 const animOff = () => document.documentElement.dataset.anim === 'off' ||

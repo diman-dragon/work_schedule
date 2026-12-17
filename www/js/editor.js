@@ -7,8 +7,8 @@ const Editor = (() => {
     const rec = Model.getDay(iso);
     const recentT = Model.recentTimes();
 
-    // пустой день по умолчанию открывается как рабочий с последней использованной сменой
-    let working = rec ? !!rec.start : true;
+    // пустой будний день открывается как рабочий, пустые Сб и Вс — как выходные (переключатель это меняет)
+    let working = rec ? !!rec.start : weekdayIdx(dt) < 5;
     let start = (rec && rec.start) || (recentT[0] && recentT[0].start) || '15:00';
     let end = (rec && rec.end) || (recentT[0] && recentT[0].end) || '23:00';
 

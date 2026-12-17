@@ -116,9 +116,7 @@ const UI = (() => {
     return true;
   }
 
-  const hasLayers = () => layers.length > 0;
-
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') back(); });
 
-  return { toast, sheet, confirm, notice, back, hasLayers };
+  return { toast, sheet, confirm, notice, back };
 })();

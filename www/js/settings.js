@@ -227,5 +227,5 @@ const Settings = (() => {
   }
   const activeScrollTop = () => { const sp = $('spager'); const el = sp.children[Math.round(sp.scrollLeft / (sp.clientWidth || 1))]; return el ? el.scrollTop : 0; };
 
-  return { init, render, activeScrollTop };
+  return { init, render, activeScrollTop, showSub: (i) => goSub(i, true) };
 })();

@@ -538,5 +538,5 @@ const Charts = (() => {
     if (dirty) draw(); else if (!played) play();
   }
 
-  return { init, render, setActive, redraw: () => { dirty = true; if (active) draw(); } };
+  return { init, render, setActive };
 })();

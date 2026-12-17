@@ -5,6 +5,7 @@ const Calendar = (() => {
   const t0 = new Date();
   let view = { y: t0.getFullYear(), m: t0.getMonth() + 1 };
 
+  const REST_WEEKDAYS = [5, 6]; // выходные по умолчанию (пока нет смены): Пн=0 … Сб=5, Вс=6
   const todayIso = () => isoFromDate(new Date());
   const changeListeners = [];
   const onViewChange = (fn) => changeListeners.push(fn);
@@ -40,6 +41,9 @@ const Calendar = (() => {
     } else {
       cls += ' past-empty'; label += iso === tIso ? ', сегодня, нет данных' : ', нет смены';
     }
+    if (!inf && REST_WEEKDAYS.includes(wd) && !/ (offmark|rest)\b/.test(cls)) {
+      cls += ' rest'; label += ', выходной';
+    }
     return `<button class="${cls}" data-iso="${iso}" style="--i:${idx}" aria-label="${escapeHtml(label)}"><span class="n">${d}</span>${mid}${bot}</button>`;
   }
 
@@ -53,12 +57,12 @@ const Calendar = (() => {
     let html = '';
     for (let i = 0; i < offset; i++) html += '<div class="day empty"></div>';
     const prefix = y + '-' + pad2(m) + '-';
-    const monthHasData = Object.keys(Model.state.days).some((k) => k.startsWith(prefix) && Model.state.days[k].start);
+    const monthHasData = Object.keys(Model.state.days).some((k) => k.startsWith(prefix) && k <= tIso && Model.state.days[k].start);
     for (let d = 1; d <= days; d++) html += cellHtml(y, m, d, now, tIso, offset + d - 1, monthHasData);
     const grid = $('grid');
+    grid.classList.remove('slide-next', 'slide-prev', 'pop');   // иначе анимация повторяется при каждой перерисовке
     grid.innerHTML = html;
     if (direction !== undefined) {                 // анимируем только при переходе, не при каждом сохранении
-      grid.classList.remove('slide-next', 'slide-prev', 'pop');
       void grid.offsetWidth;
       grid.classList.add(direction > 0 ? 'slide-next' : direction < 0 ? 'slide-prev' : 'pop');
     }
@@ -84,10 +88,21 @@ const Calendar = (() => {
       const i = Model.info(isoOf(y, m, d), now);
       if (i && i.pending && !i.notStarted && (!runningEnd || i.endDt < runningEnd)) runningEnd = i.endDt;
     }
+    // ночная смена с последнего дня прошлого месяца может ещё идти
+    let prevDay = null;
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (isCurrentMonth() && yesterday.getMonth() + 1 !== m) {
+      const i = Model.info(isoFromDate(yesterday), now);
+      if (i && i.pending && !i.notStarted) { runningEnd = i.endDt; prevDay = yesterday; }
+    }
     const note = $('pendingNote');
     if (runningEnd) {
       note.hidden = false;
-      note.textContent = `Смена идёт — в итоги попадёт после ${pad2(runningEnd.getHours())}:${pad2(runningEnd.getMinutes())}`;
+      const at = `${pad2(runningEnd.getHours())}:${pad2(runningEnd.getMinutes())}`;
+      note.textContent = prevDay
+        ? `Идёт смена за ${prevDay.getDate()} ${MONTHS_GEN[prevDay.getMonth()]} — попадёт в итоги прошлого месяца после ${at}`
+        : `Смена идёт — в итоги попадёт после ${at}`;
     } else {
       note.hidden = true;
     }
@@ -113,7 +128,6 @@ const Calendar = (() => {
     const dir = (n.y * 12 + n.m) - (view.y * 12 + view.m);
     goTo(n.y, n.m, dir === 0 ? 0 : (dir > 0 ? 1 : -1));
   }
-  const goToday = today;
 
   /* ---------- выбор месяца ---------- */
   function openPicker() {
@@ -152,7 +166,7 @@ const Calendar = (() => {
     $('prevBtn').addEventListener('click', () => move(-1));
     $('nextBtn').addEventListener('click', () => move(1));
     $('todayBtn').addEventListener('click', today);
-    $('rateChip').addEventListener('click', () => { if (window.Tabs) Tabs.go(2); });
+    $('rateChip').addEventListener('click', () => { Tabs.go(2); Settings.showSub(1); });
     $('monthTitle').addEventListener('click', openPicker);
 
     $('grid').addEventListener('click', (e) => {
