@@ -60,6 +60,8 @@ const Settings = (() => {
     </div>
 
     <div class="gcard fx tight">
+      ${row('sBulk', Icons.layers, 'Серия смен', 'создать смены по образцу на неделю или месяц')}
+      ${row('sBuses', Icons.bus, 'Справка по автобусам', Object.keys(S.buses).length ? `особенности и заметки: ${Object.keys(S.buses).length}` : 'особенности и заметки по каждому автобусу')}
       ${row('sImport', Icons.down, 'Импорт из файла', 'JSON или CSV, в том числе из веб-версии')}
       ${row('sExportJson', Icons.up, 'Экспорт в JSON', 'полная копия графика со ставками')}
       ${row('sExportCsv', Icons.table, 'Экспорт в CSV', 'для Excel и таблиц')}
@@ -79,7 +81,7 @@ const Settings = (() => {
         <p class="about-txt">${DEV} — базовая компания. Это небольшой проект, которым мы занимаемся в свободное от основной деятельности время.</p>
         <div class="about-sub">${Icons.heart}<span>Сделано с любовью к порядку</span></div>
         <div class="about-copy">© ${YEAR} ${DEV}. Все права защищены.</div>
-        <div class="about-stat"><span><b>${Model.countShifts()}</b> смен в памяти</span><span><b>${S.rates.length}</b> ${pluralRu(S.rates.length, ['ставка', 'ставки', 'ставок'])}</span></div>
+        <div class="about-stat"><span><b>${Model.countShifts()}</b> смен в памяти</span><span><b>${Object.keys(S.buses).length}</b> в справке</span><span><b>${S.rates.length}</b> ${pluralRu(S.rates.length, ['ставка', 'ставки', 'ставок'])}</span></div>
       </div>
     </div>`
     };
@@ -161,7 +163,9 @@ const Settings = (() => {
       if (t('#sAnim')) { Theme.setAnim(!Theme.anim); mark(); return; }
       if ((b = t('[data-rate]'))) { editRate(Number(b.dataset.rate)); return; }
       if (t('#sAddRate')) { editRate(null); return; }
-      if (t('#sImport')) DataIO.importFile();
+      if (t('#sBulk')) Bulk.open();
+      else if (t('#sBuses')) Buses.open();
+      else if (t('#sImport')) DataIO.importFile();
       else if (t('#sExportJson')) DataIO.exportJson();
       else if (t('#sExportCsv')) DataIO.exportCsv();
       else if (t('#sBackups')) DataIO.showBackups();

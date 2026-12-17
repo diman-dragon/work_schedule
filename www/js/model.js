@@ -6,7 +6,8 @@
  *
  *   S = {
  *     schema, rates:[{from,to,rate}], garageMin, settingsAt, updatedAt,
- *     days: { '2026-07-18': { start:'15:00', end:'23:00', bus:'17', route:'А17', edited:true } }
+ *     days: { '2026-07-18': { start:'15:00', end:'23:00', bus:'17', route:'А17', edited:true } },
+ *     buses: { '17': { model:'МАЗ 203', tags:['Кондиционер'], note:'свободный текст' } }   // справка по автобусам
  *   }
  *
  * День без start, но с edited:true — «выходной, отмеченный вручную».
@@ -24,12 +25,12 @@ const Model = (() => {
   const BACKUP_LIST_KEY = 'ws2.backups';
   const BACKUP_PREFIX = 'ws2.backup.';
   const BACKUP_KEEP = 5;
-  const SCHEMA = 4;
+  const SCHEMA = 5;
   const MAX_RATES = 100;
   const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
   const MAX_MINUTES = 24 * 60 + 180;
 
-  const fresh = () => ({ schema: SCHEMA, rates: [{ from: null, to: null, rate: 700 }], garageMin: 20, settingsAt: 0, updatedAt: 0, days: {}, hidden: { t: [], b: [], r: [] } });
+  const fresh = () => ({ schema: SCHEMA, rates: [{ from: null, to: null, rate: 700 }], garageMin: 20, settingsAt: 0, updatedAt: 0, days: {}, buses: {}, hidden: { t: [], b: [], r: [] } });
   const SUGGEST_LIMIT = 3;   // сколько подсказок показываем
   let S = fresh();
   let loadNote = null;           // сообщение для показа после старта (если пришлось восстанавливаться)
@@ -106,6 +107,39 @@ const Model = (() => {
     return t || null;
   }
 
+  /* ---------------- справка по автобусам ---------------- */
+
+  const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype'];
+
+  /** Запись справки: { model?, tags?, note? } или null, если она пустая. */
+  function cleanBus(o) {
+    if (!o || typeof o !== 'object') return null;
+    const model = typeof o.model === 'string' ? o.model.trim().slice(0, 60) : '';
+    const note = typeof o.note === 'string' ? o.note.trim().slice(0, 2000) : '';
+    const tags = Array.isArray(o.tags)
+      ? [...new Set(o.tags.filter((t) => typeof t === 'string').map((t) => t.trim().slice(0, 30)).filter(Boolean))].slice(0, 20)
+      : [];
+    if (!model && !note && !tags.length) return null;
+    const r = {};
+    if (model) r.model = model;
+    if (tags.length) r.tags = tags;
+    if (note) r.note = note;
+    return r;
+  }
+
+  /** Справка целиком: { номер: запись }. null — если пришло не то, что ожидалось. */
+  function cleanBuses(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const out = {};
+    for (const k of Object.keys(raw).slice(0, 500)) {
+      const key = cleanStr(k);
+      if (!key || UNSAFE_KEYS.includes(key)) continue;
+      const b = cleanBus(raw[k]);
+      if (b) out[key] = b;
+    }
+    return out;
+  }
+
   function cleanDay(d) {
     if (!d || typeof d !== 'object') return null;
     const okTimes = typeof d.start === 'string' && TIME_RE.test(d.start) && typeof d.end === 'string' && TIME_RE.test(d.end);
@@ -139,6 +173,7 @@ const Model = (() => {
         if (Array.isArray(raw.hidden[k])) st.hidden[k] = raw.hidden[k].filter((v) => typeof v === 'string').slice(0, 300);
       }
     }
+    st.buses = cleanBuses(raw.buses) || {};
     for (const iso of Object.keys(raw.days)) {
       if (!ISO_RE.test(iso)) continue;
       const dt = parseIso(iso);
@@ -398,7 +433,7 @@ const Model = (() => {
 
   function clearAll() {
     createBackup('перед полной очисткой');
-    S = Object.assign(fresh(), { rates: S.rates, garageMin: S.garageMin, settingsAt: S.settingsAt, hidden: S.hidden });
+    S = Object.assign(fresh(), { rates: S.rates, garageMin: S.garageMin, settingsAt: S.settingsAt, hidden: S.hidden, buses: S.buses });
     commit();
   }
 
@@ -409,15 +444,105 @@ const Model = (() => {
     if (parsed.rates) S.rates = parsed.rates;
     else if (parsed.rate != null && S.rates.length === 1 && !S.rates[0].from && !S.rates[0].to) S.rates = [{ from: null, to: null, rate: parsed.rate }];
     if (parsed.garageMin != null) S.garageMin = parsed.garageMin;
+    if (parsed.buses) S.buses = parsed.buses;
     S.settingsAt = parsed.settingsAt || S.settingsAt;
     commit();
   }
 
   /** Импорт «с объединением»: дни из файла перекрывают совпадающие даты, остальное не трогаем. */
-  function mergeIn(days, reason) {
+  function mergeIn(days, reason, buses) {
     createBackup(reason || 'перед объединением данных');
     Object.assign(S.days, days);
+    if (buses) for (const k of Object.keys(buses)) if (!S.buses[k]) S.buses[k] = buses[k];   // свою справку при слиянии не затираем
     commit();
+  }
+
+  /* ---------------- серия смен по образцу ---------------- */
+
+  const MAX_RANGE_DAYS = 366;
+
+  /**
+   * Что создаст серия — без изменений данных (для предпросмотра).
+   * o = { from, to, weekdays:[0..6, Пн=0], start, end, overwrite }
+   * Возвращает { dates:[iso], skipped, error }.
+   */
+  function planPattern(o) {
+    const out = { dates: [], skipped: 0, error: null };
+    if (!o || !okIso(o.from) || !okIso(o.to)) { out.error = 'Укажите даты начала и конца периода'; return out; }
+    if (o.from > o.to) { out.error = 'Начало периода позже его конца'; return out; }
+    const span = Math.round((parseIso(o.to) - parseIso(o.from)) / 86400000) + 1;
+    if (span > MAX_RANGE_DAYS) { out.error = `Период слишком длинный: не больше ${MAX_RANGE_DAYS} дней за раз`; return out; }
+    if (!Array.isArray(o.weekdays) || !o.weekdays.length) { out.error = 'Выберите хотя бы один день недели'; return out; }
+    if (!o.start || !o.end || !TIME_RE.test(o.start) || !TIME_RE.test(o.end)) { out.error = 'Укажите время начала и конца смены'; return out; }
+    if (o.start === o.end) { out.error = 'Начало и конец смены совпадают'; return out; }
+    let iso = o.from;
+    for (let i = 0; i < span; i++) {
+      if (o.weekdays.includes(weekdayIdx(parseIso(iso)))) {
+        if (!o.overwrite && S.days[iso]) out.skipped++;
+        else out.dates.push(iso);
+      }
+      iso = addDays(iso, 1);
+    }
+    return out;
+  }
+
+  /** Создаёт смены по образцу. Перед этим делает резервную копию. Возвращает { created, skipped }. */
+  function applyPattern(o) {
+    const plan = planPattern(o);
+    if (plan.error) throw new Error(plan.error);
+    if (!plan.dates.length) return { created: 0, skipped: plan.skipped };
+    createBackup('перед серией смен');
+    const bus = cleanStr(o.bus), route = cleanStr(o.route);
+    for (const iso of plan.dates) {
+      const r = { start: o.start, end: o.end, edited: true };
+      if (bus) r.bus = bus;
+      if (route) r.route = route;
+      S.days[iso] = r;
+    }
+    unhide('t', o.start + '|' + o.end); unhide('b', bus); unhide('r', route);
+    commit();
+    return { created: plan.dates.length, skipped: plan.skipped };
+  }
+
+  /* ---------------- справка по автобусам: действия ---------------- */
+
+  const busKey = (v) => { const k = cleanStr(v); return k && !UNSAFE_KEYS.includes(k) ? k : null; };
+  const getBus = (num) => { const k = busKey(num); return k && Object.prototype.hasOwnProperty.call(S.buses, k) ? S.buses[k] : null; };
+
+  /** Сохранить справку. Пустая запись удаляет автобус из справки. Возвращает true, если запись осталась. */
+  function setBus(num, data) {
+    const k = busKey(num);
+    if (!k) throw new Error('укажите номер автобуса');
+    const c = cleanBus(data);
+    if (c) S.buses[k] = c; else delete S.buses[k];
+    S.settingsAt = Date.now();
+    commit();
+    return !!c;
+  }
+  function deleteBus(num) {
+    const k = busKey(num);
+    if (k && getBus(k)) { delete S.buses[k]; S.settingsAt = Date.now(); commit(); }
+  }
+
+  /** Все автобусы: из справки и из смен. [{num, used, entry}] в «человеческом» порядке номеров. */
+  function allBuses() {
+    const map = new Map();
+    for (const k of Object.keys(S.buses)) map.set(k, { num: k, used: 0, entry: S.buses[k] });
+    for (const iso of Object.keys(S.days)) {
+      const d = S.days[iso];
+      if (!d.start || !d.bus) continue;
+      const e = map.get(d.bus) || { num: d.bus, used: 0, entry: null };
+      e.used++;
+      map.set(d.bus, e);
+    }
+    return [...map.values()].sort((a, b) => a.num.localeCompare(b.num, 'ru', { numeric: true }));
+  }
+
+  /** Все пометки, которые уже встречаются в справке (чтобы переиспользовать свои). */
+  function knownTags() {
+    const set = new Set();
+    for (const k of Object.keys(S.buses)) (S.buses[k].tags || []).forEach((t) => set.add(t));
+    return [...set];
   }
 
   /* ---------------- подсказки ---------------- */
@@ -483,7 +608,7 @@ const Model = (() => {
         days[iso] = days[iso] ? betterDay(days[iso], c) : c;   // дубли даты схлопываем
       }
     }
-    const out = { days, skipped, rate: null, rates: cleanRates(obj.rates), garageMin: null, settingsAt: Number(obj.settingsAt) || 0 };
+    const out = { days, skipped, rate: null, rates: cleanRates(obj.rates), buses: cleanBuses(obj.buses), garageMin: null, settingsAt: Number(obj.settingsAt) || 0 };
     if (okRate(obj.rate)) out.rate = obj.rate;
     if (Number.isInteger(obj.garageMin) && obj.garageMin >= 0 && obj.garageMin <= 180) out.garageMin = obj.garageMin;
     return out;
@@ -567,7 +692,7 @@ const Model = (() => {
       days[iso] = rec;
     }
     if (!Object.keys(days).length) throw new Error('в CSV не найдено смен (нужны колонки «Дата», «Начало», «Конец»)');
-    return { days, skipped, rate: null, rates: null, garageMin: null, settingsAt: 0 };
+    return { days, skipped, rate: null, rates: null, buses: null, garageMin: null, settingsAt: 0 };
   }
 
   /** Данные в формате, который читает и это приложение, и исходное веб-приложение. */
@@ -620,7 +745,7 @@ const Model = (() => {
     }
     return {
       schemaVersion: 2, app: 'shift-schedule', exportedAt: new Date().toISOString(),
-      rate: currentRate(), rates: S.rates, garageMin: S.garageMin, settingsAt: S.settingsAt, updatedAt: S.updatedAt,
+      rate: currentRate(), rates: S.rates, buses: S.buses, garageMin: S.garageMin, settingsAt: S.settingsAt, updatedAt: S.updatedAt,
       currentKey: null, order, months
     };
   }
@@ -649,6 +774,7 @@ const Model = (() => {
     get state() { return S; },
     get loadNote() { const n = loadNote; loadNote = null; return n; },
     getDay, setDay, setGarage, saveRate, deleteRate, recalcFrozen, frozenCount, clearAll, replaceAll, mergeIn,
+    planPattern, applyPattern, getBus, setBus, deleteBus, allBuses, knownTags,
     rateEntryFor, rateFor, currentRate, ratesInMonth, periodText,
     info, calcShift, monthStats, hasPending, completed,
     recentTimes, recentBuses, recentRoutes, hideSuggestion,

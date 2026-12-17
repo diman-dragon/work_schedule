@@ -28,12 +28,23 @@ const Editor = (() => {
         </div>
         <div class="chips" id="edBusChips" style="margin-top:8px"></div>
         <div class="chips" id="edRouteChips" style="margin-top:4px"></div>
+        <div class="bus-mini" id="edBusInfo" hidden></div>
         <div class="hint" id="edHint">Подсказки — три последних значения. Крестик убирает значение из подсказок.</div>
+        <button type="button" class="btn ghost small series-link" id="edSeries">${Icons.layers}<span>Заполнить серией от этого дня…</span></button>
       </div>
       <div class="preview" id="edPreview"></div>`;
 
     const q = (id) => body.querySelector('#' + id);
     const sw = q('edSwitch'), work = q('edWork'), inS = q('edStart'), inE = q('edEnd'), inB = q('edBus'), inR = q('edRoute');
+
+    /** Справка по введённому автобусу: особенности, заметки и кнопка «Изменить». */
+    function busInfo() {
+      const box = q('edBusInfo');
+      const v = inB.value.trim();
+      box.hidden = !v;
+      if (v) box.innerHTML = Buses.miniHtml(v);
+    }
+    inB.addEventListener('input', busInfo);
 
     const chip = (kind, val, label, main) =>
       `<span class="pick"><button type="button" class="pk-main" ${main}>${escapeHtml(label)}</button>` +
@@ -48,12 +59,15 @@ const Editor = (() => {
     }
     drawChips();
     body.addEventListener('click', (e) => {
+      const be = e.target.closest('[data-bus-edit]');
+      if (be) { Buses.edit(be.dataset.busEdit, busInfo); return; }
+      if (e.target.closest('#edSeries')) { sh.close(); Bulk.open({ from: iso }); return; }
       const x = e.target.closest('[data-x]');
       if (x) { Model.hideSuggestion(x.dataset.x, x.dataset.val); drawChips(); return; }
       const m = e.target.closest('.pk-main');
       if (!m) return;
       if (m.dataset.s) { inS.value = m.dataset.s; inE.value = m.dataset.e; working = true; preview(); }
-      else if (m.dataset.bus !== undefined) inB.value = m.dataset.bus;
+      else if (m.dataset.bus !== undefined) { inB.value = m.dataset.bus; busInfo(); }
       else if (m.dataset.route !== undefined) inR.value = m.dataset.route;
     });
 
@@ -84,10 +98,11 @@ const Editor = (() => {
     }
 
     sw.addEventListener('click', () => { working = !working; preview(); });
+    busInfo();
     [inS, inE].forEach((el) => { el.addEventListener('input', preview); el.addEventListener('change', preview); });
     preview();
 
-    UI.sheet({
+    const sh = UI.sheet({
       title: `${dt.getDate()} ${MONTHS_GEN[dt.getMonth()]} ${dt.getFullYear()}`,
       subtitle: WEEKDAYS_FULL[weekdayIdx(dt)],
       body,

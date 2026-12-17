@@ -45,6 +45,8 @@ const Theme = (() => {
   Model.load();
   Calendar.init();
   Charts.init();
+  Bulk.init();
+  Buses.init();
   Settings.init();
   Tabs.init();
 

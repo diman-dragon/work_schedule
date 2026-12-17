@@ -79,7 +79,7 @@ const DataIO = (() => {
       }).done;
       if (!mode) return;
     }
-    if (mode === 'merge') Model.mergeIn(parsed.days, 'перед импортом (объединение)');
+    if (mode === 'merge') Model.mergeIn(parsed.days, 'перед импортом (объединение)', parsed.buses);
     else Model.replaceAll(parsed, 'перед импортом (замена)');
     Calendar.today();
     UI.toast(`Загружено: ${shifts} ${pluralRu(shifts, ['смена', 'смены', 'смен'])}`);
