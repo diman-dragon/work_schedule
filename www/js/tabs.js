@@ -62,8 +62,15 @@ const Tabs = (() => {
     bar.querySelectorAll('.ti').forEach((el) => { el.innerHTML = Icons[el.dataset.ic]; });
     $('brandLogo').innerHTML = Icons.logo('hd');
 
-    let ticking = false;
+    let ticking = false, settle = 0, away = false;
     pager.addEventListener('scroll', () => {
+      // когда листание остановилось на «Расписании» после другой вкладки — перерисовать сетку
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const i = Math.round(pager.scrollLeft / (pager.clientWidth || 1));
+        if (i === 0 && away) Calendar.repaint();
+        away = i !== 0;
+      }, 160);
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => { ticking = false; onPagerScroll(); });

@@ -239,9 +239,9 @@ html, body { height: 100%; overflow: hidden; }
 .weekdays { margin: 4px 0 6px; }
 .weekdays span { text-align: center; font-size: 12px; color: var(--muted); font-weight: 650; }
 
-.grid.pop .day { animation: cellIn .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 13ms); }
-.grid.slide-next .day { animation: cellNext .38s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 9ms); }
-.grid.slide-prev .day { animation: cellPrev .38s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 9ms); }
+.grid.pop .day { animation: cellIn .42s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 13ms); }
+.grid.slide-next .day { animation: cellNext .38s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 9ms); }
+.grid.slide-prev .day { animation: cellPrev .38s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 9ms); }
 @keyframes cellIn   { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
 @keyframes cellNext { from { opacity: 0; transform: translateX(18px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes cellPrev { from { opacity: 0; transform: translateX(-18px) scale(.96); } to { opacity: 1; transform: none; } }

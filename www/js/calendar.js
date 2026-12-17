@@ -108,6 +108,16 @@ const Calendar = (() => {
     }
   }
 
+  /** Пересоздаёт ячейки без анимации: Android WebView иногда не дорисовывает часть сетки после листания вкладок. */
+  function repaint() {
+    const grid = $('grid');
+    grid.classList.remove('slide-next', 'slide-prev', 'pop');
+    grid.style.display = 'none';
+    void grid.offsetHeight;
+    grid.innerHTML = grid.innerHTML;
+    grid.style.display = '';
+  }
+
   const t0Now = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1 }; };
   const isCurrentMonth = () => view.y === t0Now().y && view.m === t0Now().m;
 
@@ -175,5 +185,5 @@ const Calendar = (() => {
     });
   }
 
-  return { init, render, goTo, today, move, openPicker, onViewChange, isCurrentMonth, get view() { return view; } };
+  return { init, render, repaint, goTo, today, move, openPicker, onViewChange, isCurrentMonth, get view() { return view; } };
 })();
